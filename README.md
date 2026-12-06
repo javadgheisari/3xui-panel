@@ -22,6 +22,8 @@ python3 app.py
 
 The server loads `.env` automatically. Open `http://127.0.0.1:8080`, enter a client name, and select **Check usage**. The `.env` file is ignored by Git. Explicit environment variables take precedence over `.env` values.
 
+Each valid usage check is recorded in `usage-checks.jsonl` in the project directory, with a UTC timestamp and username. The log includes checks served from cache and checks that fail at the panel, but excludes invalid names and requests rejected by the rate limit. Set `USAGE_AUDIT_LOG` to choose another path. The file is ignored by Git.
+
 `XUI_CLIENT_URL_TEMPLATE` in `.env.example` already points to the requested panel API. The `{name}` placeholder is replaced with a URL-encoded client name. The panel API is called from the Python server with `Authorization: Bearer <token>`.
 
 ## Browser API

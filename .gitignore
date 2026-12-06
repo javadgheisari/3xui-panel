@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .env
+usage-checks.jsonl
 .coverage
 htmlcov/
 .pytest_cache/

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import logging
 import mimetypes
 import os
 import time
 from collections import defaultdict, deque
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +29,7 @@ ENV_KEYS = {
     "XUI_REQUEST_TIMEOUT",
     "XUI_CACHE_SECONDS",
     "XUI_RATE_LIMIT_PER_MINUTE",
+    "USAGE_AUDIT_LOG",
 }
 
 
@@ -97,6 +100,22 @@ class RateLimiter:
 
 CACHE = TTLCache(max(0, int(os.getenv("XUI_CACHE_SECONDS", "15"))))
 RATE_LIMITER = RateLimiter(max(1, int(os.getenv("XUI_RATE_LIMIT_PER_MINUTE", "30"))))
+AUDIT_LOG_PATH = Path(os.getenv("USAGE_AUDIT_LOG", str(ROOT / "usage-checks.jsonl")))
+AUDIT_LOG_LOCK = Lock()
+
+
+def log_usage_check(name: str) -> None:
+    """Append one username lookup event to the local JSON Lines audit log."""
+    event = {
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "username": name,
+    }
+    try:
+        with AUDIT_LOG_LOCK:
+            with AUDIT_LOG_PATH.open("a", encoding="utf-8") as audit_log:
+                audit_log.write(json.dumps(event, ensure_ascii=False) + "\n")
+    except OSError:
+        logging.getLogger(__name__).exception("Could not append usage audit log")
 
 
 class PortalHandler(BaseHTTPRequestHandler):
@@ -165,6 +184,7 @@ class PortalHandler(BaseHTTPRequestHandler):
             )
             return
 
+        log_usage_check(name)
         cached = CACHE.get(name)
         if cached:
             self._send_json(200, {"data": cached}, cache="private, max-age=5")
