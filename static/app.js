@@ -14,9 +14,9 @@ let language = localStorage.getItem('language') || 'en';
 if (!['en', 'fa'].includes(language)) language = 'en';
 const translations = {
   en: {
-    'document.title': 'Internet usage',
-    'meta[name="description"]': 'View your internet usage and remaining data',
-    '.brand@aria-label': 'Internet usage home',
+    'document.title': 'Traffic usage',
+    'meta[name="description"]': 'View your traffic usage and remaining data',
+    '.brand@aria-label': 'Traffic usage home',
     '.secure-pill': '<span></span> Live user usage',
     '.eyebrow': '<span>01</span> Service usage overview',
     '#page-title': 'See your usage.<br /><em>Know what remains.</em>',
@@ -29,7 +29,7 @@ const translations = {
     '.error-kicker': 'Search failed',
     '#retry-button': 'Try again',
     '.result-kicker': 'User',
-    '.usage-ring@aria-label': 'Internet usage',
+    '.usage-ring@aria-label': 'Traffic usage',
     '.ring-copy small': 'Remaining',
     '.usage-primary > p': 'Remaining data',
     '.metric:nth-child(1) span': 'Data used',
