@@ -45,11 +45,30 @@ The page requests `GET /api/usage?name=<client-name>`. A successful response con
 }
 ```
 
-## Deployment
+## Deploy with Docker Compose
 
-Use HTTPS at a reverse proxy and keep `APP_HOST=127.0.0.1` behind it. Protect access to this portal if client names or usage data should not be public. The built-in server applies a per-process rate limit and a short cache; apply a shared rate limit at the proxy if you run multiple replicas.
+Install Docker Engine with the Compose plugin, then create the server's `.env` file and set its API token:
 
-The upstream panel connection verifies its TLS certificate. Keep `XUI_API_TOKEN` on the server and out of tracked files. If the panel returns 401, check the token; if it returns 403, use a token permitted to access the client endpoint.
+```bash
+cp -n .env.example .env
+nano .env
+```
+
+Keep the API token on the server. Use a normal `https://` URL with no shell-style trailing backslashes. Start the portal from the project directory:
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f
+```
+
+Compose publishes the app on `127.0.0.1:3000`, matching the Nginx upstream, and binds the app to `0.0.0.0` inside its container. The `unless-stopped` restart policy retries the container after the app exits and starts it again after a Docker host reboot. A health check probes `/api/health`; an unhealthy status appears in `docker compose ps` but does not itself restart a running container.
+
+The audit log is stored in the persistent `usage-audit` Docker volume. View it with `docker compose exec usage-portal cat /data/usage-checks.jsonl`. To rebuild after updating the project, run `docker compose up -d --build`. To stop the service, run `docker compose down`; this keeps the audit volume.
+
+If the old `nohup` process is still running, stop it before starting Compose because both cannot bind port 3000 at the same time. Keep HTTPS at the reverse proxy and protect access to this portal if client names or usage data should not be public. The built-in server applies a per-process rate limit and a short cache; apply a shared rate limit at the proxy if you run multiple replicas.
+
+The upstream panel connection verifies its TLS certificate. If the panel returns 401, check the token; if it returns 403, use a token permitted to access the client endpoint.
 
 ## Tests
 

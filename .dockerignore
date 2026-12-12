@@ -1,0 +1,11 @@
+.git
+.env
+__pycache__/
+*.py[cod]
+*.log
+usage-checks.jsonl
+.coverage
+.pytest_cache/
+.venv/
+venv/
+tests/
