@@ -70,6 +70,24 @@ If the old `nohup` process is still running, stop it before starting Compose bec
 
 The upstream panel connection verifies its TLS certificate. If the panel returns 401, check the token; if it returns 403, use a token permitted to access the client endpoint.
 
+## Deploy with systemd instead
+
+Use this instead of Docker Compose when you want the app managed directly by the host's systemd. Install the project at `/opt/3xui-python`, create and configure `/opt/3xui-python/.env` as described above, and stop the old `nohup` process or Compose service first. Then run:
+
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin 3xui-portal
+sudo chown -R root:3xui-portal /opt/3xui-python
+sudo chmod -R u=rwX,g=rX,o= /opt/3xui-python
+sudo install -m 0644 deploy/3xui-usage-portal.service /etc/systemd/system/3xui-usage-portal.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now 3xui-usage-portal
+sudo systemctl status 3xui-usage-portal
+```
+
+The unit runs as the dedicated `3xui-portal` user, restarts the app after exits, and stores the audit log in `/var/lib/3xui-portal/usage-checks.jsonl`. It listens on `127.0.0.1:3000`, matching the Nginx upstream. View logs with `sudo journalctl -u 3xui-usage-portal -f`; restart or stop it with `sudo systemctl restart 3xui-usage-portal` or `sudo systemctl stop 3xui-usage-portal`.
+
+The unit file assumes `/opt/3xui-python` and `/usr/bin/python3`; edit those paths in `deploy/3xui-usage-portal.service` if your server uses different locations. Do not run this service and the Compose deployment at the same time because both use port 3000.
+
 ## Tests
 
 ```bash
