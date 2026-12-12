@@ -6,16 +6,16 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-User=3xui-portal
-Group=3xui-portal
-WorkingDirectory=/opt/3xui-python
-EnvironmentFile=/opt/3xui-python/.env
+User=root
+Group=www-data
+WorkingDirectory=/home/3xui-panel
+EnvironmentFile=/home/3xui-panel/.env
 Environment=APP_HOST=127.0.0.1
 Environment=APP_PORT=3000
 Environment=USAGE_AUDIT_LOG=/var/lib/3xui-portal/usage-checks.jsonl
-StateDirectory=3xui-portal
-StateDirectoryMode=0750
-ExecStart=/usr/bin/python3 /opt/3xui-python/app.py
+#StateDirectory=3xui-portal
+#StateDirectoryMode=0750
+ExecStart=/usr/bin/python3 /home/3xui-panel/app.py
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
